@@ -9,9 +9,19 @@ import { Input } from "@/components/ui/input";
 import { Search, Key } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Link } from "wouter";
+import { Badge } from "@/components/ui/badge";
 import AdminLoginModal from "@/components/admin/AdminLoginModal";
 import type { Plant } from "@workspace/api-client-react";
+
+// Category emoji map
+const CATEGORY_EMOJI: Record<string, string> = {
+  roses:   "🌹",
+  trees:   "🌳",
+  indoor:  "🪴",
+  outdoor: "🌿",
+  seeds:   "🌱",
+  offers:  "🏷️",
+};
 
 export default function Home() {
   const [search, setSearch] = useState("");
@@ -19,22 +29,31 @@ export default function Home() {
   const [selectedPlant, setSelectedPlant] = useState<Plant | null>(null);
   const [orderPlant, setOrderPlant] = useState<Plant | null>(null);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("home"); // home, categories, contact
+  const [activeTab, setActiveTab] = useState("home");
 
   const { data: settings, isLoading: isSettingsLoading } = useGetSettings();
   const { data: categories, isLoading: isCategoriesLoading } = useListCategories();
-  const { data: featuredPlants, isLoading: isFeaturedLoading } = useGetFeaturedPlants();
+  const { data: featuredPlants } = useGetFeaturedPlants();
   
   const { data: plants, isLoading: isPlantsLoading } = useListPlants(
-    { 
-      search: search || undefined, 
-      category: selectedCategory || undefined 
-    },
+    { search: search || undefined, category: selectedCategory || undefined },
     { query: { enabled: true } }
   );
 
+  // Compute plant count per category from unfiltered list
+  const { data: allPlants } = useListPlants({}, { query: { enabled: true } });
+  const plantCountByCatId = (allPlants ?? []).reduce<Record<number, number>>((acc, p) => {
+    acc[p.categoryId] = (acc[p.categoryId] || 0) + 1;
+    return acc;
+  }, {});
+
+  // Category label for the section heading
+  const currentCategoryName = selectedCategory
+    ? categories?.find(c => c.slug === selectedCategory)?.nameAr
+    : undefined;
+
   return (
-    <div className="min-h-[100dvh] pb-20 bg-background text-foreground flex flex-col">
+    <div className="min-h-[100dvh] pb-24 bg-background text-foreground flex flex-col">
       {/* Header */}
       <header className="sticky top-0 z-40 glass-card border-b-0 px-4 py-4 rounded-b-3xl shadow-lg mb-6">
         <div className="flex items-center justify-between mb-4">
@@ -70,42 +89,65 @@ export default function Home() {
           </section>
         )}
 
-        {/* Categories */}
+        {/* Category Tabs */}
         <section>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-3">
             <h2 className="text-xl font-bold text-primary">التصنيفات</h2>
-          </div>
-          <ScrollArea className="w-full whitespace-nowrap pb-4" dir="rtl">
-            <div className="flex w-max space-x-3 space-x-reverse">
+            {selectedCategory && (
               <button
                 onClick={() => setSelectedCategory("")}
-                className={`px-5 py-2.5 rounded-xl font-semibold transition-all duration-300 ${
-                  selectedCategory === "" 
-                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-105" 
+                className="text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-1 rounded-full border border-border hover:border-primary/30"
+              >
+                عرض الكل
+              </button>
+            )}
+          </div>
+
+          <ScrollArea className="w-full whitespace-nowrap pb-3" dir="rtl">
+            <div className="flex w-max space-x-3 space-x-reverse pb-1">
+              {/* "الكل" tab */}
+              <button
+                onClick={() => setSelectedCategory("")}
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all duration-300 ${
+                  selectedCategory === ""
+                    ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-105"
                     : "glass-card text-foreground hover:bg-primary/10"
                 }`}
               >
-                الكل
+                <span>🌿</span>
+                <span>الكل</span>
+                {allPlants && (
+                  <Badge variant={selectedCategory === "" ? "secondary" : "outline"} className="text-[10px] px-1.5 h-4 min-w-[20px]">
+                    {allPlants.length}
+                  </Badge>
+                )}
               </button>
-              {isCategoriesLoading ? (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <Skeleton key={i} className="h-11 w-24 rounded-xl" />
-                ))
-              ) : (
-                categories?.map((category) => (
-                  <button
-                    key={category.id}
-                    onClick={() => setSelectedCategory(category.slug)}
-                    className={`px-5 py-2.5 rounded-xl font-semibold transition-all duration-300 ${
-                      selectedCategory === category.slug 
-                        ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-105" 
-                        : "glass-card text-foreground hover:bg-primary/10"
-                    }`}
-                  >
-                    {category.nameAr}
-                  </button>
-                ))
-              )}
+
+              {isCategoriesLoading
+                ? Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-11 w-24 rounded-xl" />)
+                : categories?.map((cat) => {
+                    const count = plantCountByCatId[cat.id] ?? 0;
+                    const active = selectedCategory === cat.slug;
+                    return (
+                      <button
+                        key={cat.id}
+                        onClick={() => setSelectedCategory(cat.slug)}
+                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all duration-300 ${
+                          active
+                            ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-105"
+                            : "glass-card text-foreground hover:bg-primary/10"
+                        }`}
+                      >
+                        <span>{CATEGORY_EMOJI[cat.slug] ?? "🌿"}</span>
+                        <span>{cat.nameAr}</span>
+                        {count > 0 && (
+                          <Badge variant={active ? "secondary" : "outline"} className="text-[10px] px-1.5 h-4 min-w-[20px]">
+                            {count}
+                          </Badge>
+                        )}
+                      </button>
+                    );
+                  })}
             </div>
             <ScrollBar orientation="horizontal" className="hidden" />
           </ScrollArea>
@@ -114,21 +156,23 @@ export default function Home() {
         {/* Plant Grid */}
         <section>
           <h2 className="text-xl font-bold text-primary mb-4">
-            {search ? "نتائج البحث" : (selectedCategory ? categories?.find(c => c.slug === selectedCategory)?.nameAr : "المتوفر لدينا")}
+            {search
+              ? `نتائج البحث عن "${search}"`
+              : currentCategoryName
+              ? `${CATEGORY_EMOJI[selectedCategory] ?? "🌿"} ${currentCategoryName}`
+              : "المتوفر لدينا"}
           </h2>
           
           {isPlantsLoading ? (
             <div className="grid grid-cols-2 gap-4">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-64 rounded-2xl" />
-              ))}
+              {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-64 rounded-2xl" />)}
             </div>
           ) : plants && plants.length > 0 ? (
             <div className="grid grid-cols-2 gap-4">
               {plants.map((plant) => (
-                <PlantCard 
-                  key={plant.id} 
-                  plant={plant} 
+                <PlantCard
+                  key={plant.id}
+                  plant={plant}
                   showPrices={settings?.showPrices ?? false}
                   onClick={() => setSelectedPlant(plant)}
                   onOrder={() => setOrderPlant(plant)}
@@ -137,6 +181,7 @@ export default function Home() {
             </div>
           ) : (
             <div className="text-center py-12 glass-card rounded-2xl">
+              <p className="text-4xl mb-3">🌾</p>
               <p className="text-muted-foreground text-lg">لم يتم العثور على نباتات</p>
             </div>
           )}
@@ -150,37 +195,28 @@ export default function Home() {
         </button>
       </footer>
 
-      <BottomNav 
-        activeTab={activeTab} 
-        setActiveTab={setActiveTab}
-        settings={settings}
-      />
+      <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} settings={settings} />
 
       {selectedPlant && (
-        <PlantDetailModal 
-          plant={selectedPlant} 
-          open={!!selectedPlant} 
+        <PlantDetailModal
+          plant={selectedPlant}
+          open={!!selectedPlant}
           onOpenChange={(open) => !open && setSelectedPlant(null)}
-          onOrder={() => {
-            setOrderPlant(selectedPlant);
-          }}
+          onOrder={() => setOrderPlant(selectedPlant)}
           showPrices={settings?.showPrices ?? false}
         />
       )}
 
       {orderPlant && settings && (
-        <OrderModal 
-          plant={orderPlant} 
+        <OrderModal
+          plant={orderPlant}
           settings={settings}
-          open={!!orderPlant} 
+          open={!!orderPlant}
           onOpenChange={(open) => !open && setOrderPlant(null)}
         />
       )}
 
-      <AdminLoginModal 
-        open={adminModalOpen} 
-        onOpenChange={setAdminModalOpen} 
-      />
+      <AdminLoginModal open={adminModalOpen} onOpenChange={setAdminModalOpen} />
     </div>
   );
 }
