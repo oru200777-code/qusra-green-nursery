@@ -39,10 +39,10 @@ export default function Home() {
       <header className="sticky top-0 z-40 glass-card border-b-0 px-4 py-4 rounded-b-3xl shadow-lg mb-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-primary/20 bg-background/50 flex items-center justify-center">
-              <img src="/logo.png" alt="Logo" className="w-10 h-10 object-contain" />
+            <div className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-primary/30 bg-primary/10 flex items-center justify-center shadow-lg">
+              <img src="/logo.png" alt="Logo" className="w-14 h-14 object-contain" />
             </div>
-            <h1 className="text-2xl font-bold text-primary tracking-wide">
+            <h1 className="text-xl font-bold text-primary tracking-wide leading-tight">
               {isSettingsLoading ? <Skeleton className="h-8 w-32" /> : settings?.nurseryName || "مشتل قصرة الخضراء"}
             </h1>
           </div>

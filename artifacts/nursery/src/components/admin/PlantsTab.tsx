@@ -146,7 +146,7 @@ export default function PlantsTab() {
               <div className="flex-1 min-w-0">
                 <h3 className="font-bold truncate">{plant.nameAr}</h3>
                 <p className="text-sm text-muted-foreground truncate">{plant.categoryNameAr}</p>
-                <div className="font-bold text-primary mt-1">{plant.price} ر.س</div>
+                <div className="font-bold text-primary mt-1">₪ {plant.price}</div>
               </div>
               <div className="flex flex-col gap-2 shrink-0">
                 <Button variant="outline" size="icon" onClick={() => openEdit(plant)} className="h-8 w-8 text-blue-500 border-blue-500/20 hover:bg-blue-500/10">
@@ -191,7 +191,7 @@ export default function PlantsTab() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-bold">السعر (ر.س) *</label>
+                <label className="text-sm font-bold">السعر (₪ شيكل) *</label>
                 <Input type="number" value={formValues.price} onChange={e => setFormValues({...formValues, price: parseFloat(e.target.value)})} className="bg-background/50 border-primary/20" />
               </div>
             </div>

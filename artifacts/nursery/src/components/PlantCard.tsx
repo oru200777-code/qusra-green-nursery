@@ -51,7 +51,7 @@ export default function PlantCard({ plant, showPrices, onClick, onOrder }: Plant
               <p className="text-xs text-muted-foreground truncate">{plant.categoryNameAr}</p>
             )}
             {showPrices && (
-              <p className="font-bold text-primary mt-1">{plant.price} ر.س</p>
+              <p className="font-bold text-primary mt-1">₪ {plant.price}</p>
             )}
           </div>
           

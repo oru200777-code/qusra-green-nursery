@@ -63,8 +63,8 @@ router.patch("/", async (req, res) => {
   }
 });
 
-// Verify admin password
-router.post("/admin/verify", async (req, res) => {
+// Verify admin password — mounted at /api/admin so path is just /verify
+router.post("/verify", async (req, res) => {
   try {
     const { password } = req.body;
     const settings = await ensureSettings();

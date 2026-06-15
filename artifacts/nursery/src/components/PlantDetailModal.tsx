@@ -45,7 +45,7 @@ export default function PlantDetailModal({ plant, open, onOpenChange, onOrder, s
             </div>
             {showPrices && (
               <div className="text-2xl font-bold text-primary drop-shadow-md bg-background/50 px-3 py-1 rounded-xl backdrop-blur-md">
-                {plant.price} ر.س
+                ₪ {plant.price}
               </div>
             )}
           </div>
