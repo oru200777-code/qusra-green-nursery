@@ -1,0 +1,70 @@
+Act as an expert Full-Stack Web Developer. I need you to build a complete, mobile-first, highly responsive web application for a plant nursery called "مشتل قصرة الخضراء". The project must be ready to be deployed on a free server environment like Replit (using Node.js/Express and a simple JSON/SQLite database for data persistence, ensuring data updates in real-time for all users).
+
+This new application must perfectly replicate the UI/UX design and dark green color scheme of the app interface shown in "image_9.png," but adapted for a web application and completely translated into Arabic. It must also incorporate the secret admin access and settings from your previous instructions.
+
+Here are the detailed and strict requirements:
+
+1. UI/UX & Design Theme (Crucial):
+- Replicate the entire design, layout, and color palette from "image_9.png."
+- Mobile-first approach: The design must be perfectly optimized for mobile screens (app-like feel), while still looking clean on PC.
+- Theme: Rich dark green (similar to "image_9.png") as the primary color.
+- Background: The entire application background must feature the subtle "blurred leaves/rainy nature" image from "image_6.png" or "image_7.png," with backdrop-filter: blur(10px) to give a modern Glassmorphism effect to all cards, modals, and menus.
+- Include the official logo prominently in the header and secret login screen.
+
+2. Customer View (Public):
+- RTL layout (Arabic).
+- Header: Replicate the top section from "image_9.png" with:
+  a) Titled "مرحباً! [اسم تجريبي]" (e.g., "مرحباً! نوريل أنجارا").
+  b) Arabic search bar with "ابحث عن نباتاتك..." placeholder.
+  c) Filter icon (mirror the icon style).
+- Category Tabs: Replicate the tabs layout and functionality from "image_9.png" translated to Arabic:
+  - "الكل" (All)
+  - "نباتات كبيرة" (Big plants)
+  - "نباتات خارجية" (Outdor)
+  - "نباتات داخلية" (Indor)
+- Title: "جميع النباتات" (All Plants).
+- Product Cards: Replicate the rounded card design from "image_9.png":
+  a) Flawless image loading (image must be correct and not break).
+  b) Plant name translated to Arabic (e.g., "مونستيرا").
+  c) Price in Rial ( ر.س) or local currency.
+  d) "+" button: Must have two actions:
+    i) Add to a cart modal (for bulk ordering via WhatsApp).
+    ii) Or directly redirect the user to WhatsApp with a pre-filled order message. (Preferably a cart modal).
+- Details Modal: Smooth modal (not new page) opening from the card/image, showing detailed info (Sun, Water, Size, Notes, Price).
+- Promotion Section: Replicate the promotion area translated to Arabic:
+  a) Title: "العروض والترويج" (Promotion).
+  b) Text: "استكشف عروض متجرنا أونلاين واحصل على خصومات أكبر".
+- Footer Navigation: Replicate the navigation bar from "image_9.png" translated:
+  - "الرئيسية" (Home icon)
+  - "المتجر" (Store/Nursery icon)
+  - "المفضلة" (Heart icon)
+  - "الملف الشخصي" (User icon)
+- Googles Maps and Contact info link.
+
+3. Admin Panel & Secret Login:
+- Secret Access: At the very bottom of the page (footer area), there should be a discrete, almost hidden key/icon (the new key placement). When clicked, it opens a Glassmorphism modal requesting a secret PIN/Password.
+- Login screen must feature the nursery logo and blurred leaves background.
+- Default Password: Blank/Empty to set up.
+- Admin Dashboard with exact features from previous requirements:
+  - Product Management: Flawless image uploading (ensure it works for all users), adding, editing, and deleting.
+  - Category Management.
+  - Nursery Settings (Must include):
+    * اسم المشتل (مشتل قصرة الخضراء)
+    * إظهار الأسعار للزبائن (Toggle)
+    * كلمة سر الأدمن (Password edit)
+    * رقم الهاتف (+972512665539)
+    * واتساب (+972512665539)
+    * البريد الإلكتروني (info@nursery.com)
+    * ساعات العمل (كل ايام الاسبوع /٧-٨)
+    * العنوان (قصرة طريق العين)
+    * رابط خرائط جوجل
+    * انستغرام link.
+    * فيسبوك link.
+  - Import/Export Catalog buttons.
+  - PWA feature: Allow install as an app.
+
+4. Technical Requirements:
+- Real-time updates: Data must update automatically for all users.
+- Flawless image uploading system, robust and bug-free.
+- Fix all potential missing key issues and modal bugs.
+- Provide clean, modular code ready for immediate use on Replit.

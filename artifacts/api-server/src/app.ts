@@ -1,5 +1,6 @@
 import express, { type Express } from "express";
 import cors from "cors";
+import path from "path";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
@@ -25,9 +26,21 @@ app.use(
     },
   }),
 );
+
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+
+// ─── Body size limits: 50 MB for JSON and URL-encoded payloads ──────────────
+// (Multipart uploads are handled by Multer with its own 50 MB limit per file)
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
+
+// ─── Serve uploaded plant images ─────────────────────────────────────────────
+const workspaceRoot = process.cwd().endsWith(path.join("artifacts", "api-server"))
+  ? path.resolve(process.cwd(), "../..")
+  : process.cwd();
+
+const uploadsDir = path.resolve(workspaceRoot, "artifacts/api-server/uploads");
+app.use("/api/uploads", express.static(uploadsDir));
 
 app.use("/api", router);
 

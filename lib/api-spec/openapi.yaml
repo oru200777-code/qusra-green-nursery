@@ -3,20 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Plant nursery API for مشتل قصرة الخضراء
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: plants
+    description: Plant catalog operations
+  - name: categories
+    description: Category operations
+  - name: settings
+    description: Nursery settings
+
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,289 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /plants:
+    get:
+      operationId: listPlants
+      tags: [plants]
+      summary: List all plants
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: featured
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of plants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plant"
+    post:
+      operationId: createPlant
+      tags: [plants]
+      summary: Create a plant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlantInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plant"
+
+  /plants/stats:
+    get:
+      operationId: getPlantStats
+      tags: [plants]
+      summary: Get plant catalog statistics
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlantStats"
+
+  /plants/featured:
+    get:
+      operationId: getFeaturedPlants
+      tags: [plants]
+      summary: Get featured/promoted plants
+      responses:
+        "200":
+          description: Featured plants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plant"
+
+  /plants/{id}:
+    get:
+      operationId: getPlant
+      tags: [plants]
+      summary: Get a plant by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Plant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plant"
+        "404":
+          description: Not found
+    patch:
+      operationId: updatePlant
+      tags: [plants]
+      summary: Update a plant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlantUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plant"
+    delete:
+      operationId: deletePlant
+      tags: [plants]
+      summary: Delete a plant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all categories with plant counts
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+    post:
+      operationId: createCategory
+      tags: [categories]
+      summary: Create a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  /categories/{id}:
+    patch:
+      operationId: updateCategory
+      tags: [categories]
+      summary: Update a category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+    delete:
+      operationId: deleteCategory
+      tags: [categories]
+      summary: Delete a category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get nursery settings
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update nursery settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+  /admin/verify:
+    post:
+      operationId: verifyAdmin
+      tags: [settings]
+      summary: Verify admin password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminVerify"
+      responses:
+        "200":
+          description: Verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminVerifyResult"
+
+  /catalog/export:
+    get:
+      operationId: exportCatalog
+      tags: [plants]
+      summary: Export full catalog as JSON
+      responses:
+        "200":
+          description: Catalog export
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogExport"
+
+  /catalog/import:
+    post:
+      operationId: importCatalog
+      tags: [plants]
+      summary: Import catalog from JSON
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CatalogExport"
+      responses:
+        "200":
+          description: Import result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportResult"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +324,246 @@ components:
       required:
         - status
 
+    Plant:
+      type: object
+      required: [id, nameAr, categoryId, price, inStock, isFeatured, createdAt]
+      properties:
+        id:
+          type: integer
+        nameAr:
+          type: string
+        nameEn:
+          type: ["string", "null"]
+        categoryId:
+          type: integer
+        categoryNameAr:
+          type: ["string", "null"]
+        price:
+          type: number
+        imageUrl:
+          type: ["string", "null"]
+        sunLight:
+          type: ["string", "null"]
+        waterNeeds:
+          type: ["string", "null"]
+        size:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        inStock:
+          type: boolean
+        isFeatured:
+          type: boolean
+        createdAt:
+          type: string
+
+    PlantInput:
+      type: object
+      required: [nameAr, categoryId, price]
+      properties:
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        categoryId:
+          type: integer
+        price:
+          type: number
+        imageUrl:
+          type: string
+        sunLight:
+          type: string
+        waterNeeds:
+          type: string
+        size:
+          type: string
+        notes:
+          type: string
+        inStock:
+          type: boolean
+        isFeatured:
+          type: boolean
+
+    PlantUpdate:
+      type: object
+      properties:
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        categoryId:
+          type: integer
+        price:
+          type: number
+        imageUrl:
+          type: string
+        sunLight:
+          type: string
+        waterNeeds:
+          type: string
+        size:
+          type: string
+        notes:
+          type: string
+        inStock:
+          type: boolean
+        isFeatured:
+          type: boolean
+
+    PlantStats:
+      type: object
+      required: [total, inStock, featured, byCategory]
+      properties:
+        total:
+          type: integer
+        inStock:
+          type: integer
+        featured:
+          type: integer
+        byCategory:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+
+    CategoryCount:
+      type: object
+      required: [categoryId, nameAr, count]
+      properties:
+        categoryId:
+          type: integer
+        nameAr:
+          type: string
+        count:
+          type: integer
+
+    Category:
+      type: object
+      required: [id, nameAr, slug, plantCount]
+      properties:
+        id:
+          type: integer
+        nameAr:
+          type: string
+        slug:
+          type: string
+        order:
+          type: integer
+        plantCount:
+          type: integer
+
+    CategoryInput:
+      type: object
+      required: [nameAr, slug]
+      properties:
+        nameAr:
+          type: string
+        slug:
+          type: string
+        order:
+          type: integer
+
+    CategoryUpdate:
+      type: object
+      properties:
+        nameAr:
+          type: string
+        slug:
+          type: string
+        order:
+          type: integer
+
+    Settings:
+      type: object
+      required: [id, nurseryName, showPrices, phone, whatsapp, email, workingHours, address]
+      properties:
+        id:
+          type: integer
+        nurseryName:
+          type: string
+        showPrices:
+          type: boolean
+        phone:
+          type: string
+        whatsapp:
+          type: string
+        email:
+          type: string
+        workingHours:
+          type: string
+        address:
+          type: string
+        googleMapsUrl:
+          type: ["string", "null"]
+        instagram:
+          type: ["string", "null"]
+        facebook:
+          type: ["string", "null"]
+
+    SettingsUpdate:
+      type: object
+      properties:
+        nurseryName:
+          type: string
+        showPrices:
+          type: boolean
+        adminPassword:
+          type: string
+        phone:
+          type: string
+        whatsapp:
+          type: string
+        email:
+          type: string
+        workingHours:
+          type: string
+        address:
+          type: string
+        googleMapsUrl:
+          type: string
+        instagram:
+          type: string
+        facebook:
+          type: string
+
+    AdminVerify:
+      type: object
+      required: [password]
+      properties:
+        password:
+          type: string
+
+    AdminVerifyResult:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+
+    UploadResult:
+      type: object
+      required: [imageUrl]
+      properties:
+        imageUrl:
+          type: string
+
+    CatalogExport:
+      type: object
+      required: [plants, categories]
+      properties:
+        plants:
+          type: array
+          items:
+            $ref: "#/components/schemas/Plant"
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/Category"
+
+    ImportResult:
+      type: object
+      required: [plantsImported, categoriesImported]
+      properties:
+        plantsImported:
+          type: integer
+        categoriesImported:
+          type: integer

@@ -1,0 +1,35 @@
+I have uploaded the nursery logo as "logo.png" and the blurred leaves background as "background.jpg" into the root directory. Please use them in the project. 
+
+Now, build the full-stack web application based on this prompt:
+
+Act as an expert Full-Stack Web Developer. I need you to build a complete, mobile-first, highly responsive web application for a plant nursery called "مشتل قصرة الخضراء". The project must be ready to be deployed on Replit using Node.js/Express and a simple JSON/SQLite database for data persistence, ensuring data updates in real-time for all users.
+
+This application must perfectly replicate the UI/UX design, rounded cards, bottom navigation bar, and dark green color scheme of a premium modern plant shop app, but adapted for a web application and completely translated into Arabic.
+
+Here are the strict requirements:
+
+1. UI/UX & Design Theme (Crucial):
+- Replicate a premium dark green plant app theme (Rich dark green as primary, soft mint green for cards).
+- Mobile-first approach: The design must be perfectly optimized for mobile screens (app-like feel with a bottom navbar), while looking clean on PC.
+- Background: Use the uploaded "background.jpg" for the main background with CSS (backdrop-filter: blur(10px)) to create a modern Glassmorphism effect on all cards, menus, and modals.
+- Include "logo.png" prominently in the header and admin login screens.
+
+2. Customer View (Public - RTL Arabic):
+- Header: Displays "مرحباً بكم في مشتل قصرة الخضراء" with an Arabic search bar ("ابحث عن نباتاتك...").
+- Category Tabs: Smooth scrolling horizontal tabs: "الكل", "ورود", "أشجار", "نباتات داخلية", "نباتات خارجية", "عروض".
+- Title: "جميع النباتات".
+- Product Cards: Rounded corners, containing the plant image, name in Arabic, price in local currency, and a "+" button.
+- Details Modal: Clicking a card opens a smooth, bug-free glassmorphic modal showing full details (الري, الإضاءة, الحجم, ملاحظات) with an "اطلب عبر واتساب" button.
+- Promotion Section: A dedicated banner section for offers.
+- Bottom Navbar: Fixed at the bottom for mobile: الرئيسية (Home), التصنيفات (Categories), تواصل معنا (Contact info & Google maps link).
+
+3. Admin Panel & Secret Login:
+- Secret Access: A discrete "Key" or hidden icon at the very bottom of the footer. Clicking it opens a password modal.
+- Admin Dashboard:
+  - Product Management: Flawless, bug-free image uploading and editing.
+  - Nursery Settings: Editable fields for: Name, Phone (+972512665539), WhatsApp (+972512665539), Email (info@nursery.com), Working hours (كل ايام الاسبوع /٧-٨), Address (قصرة طريق العين), Google Maps link, Instagram, and Facebook.
+  - Show/Hide Prices Toggle for customers.
+  - Import/Export Catalog as JSON.
+
+4. Technical:
+- Ensure real-time data synchronization. Fix all potential image breaking or missing key issues.

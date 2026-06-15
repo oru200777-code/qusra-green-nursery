@@ -1,0 +1,1 @@
+- [Multer + Orval incompatibility](multer-orval.md) — never add multipart/form-data endpoints to OpenAPI spec; handle uploads directly in Express with Multer.
