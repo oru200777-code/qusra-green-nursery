@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Edit, Trash2, Upload, Loader2, Image as ImageIcon } from "lucide-react";
 import type { Plant, PlantInput } from "@workspace/api-client-react";
@@ -41,8 +41,8 @@ export default function PlantsTab() {
       waterNeeds: plant.waterNeeds || "",
       size: plant.size || "",
       notes: plant.notes || "",
-      inStock: plant.inStock,
-      isFeatured: plant.isFeatured,
+      inStock: !!plant.inStock,
+      isFeatured: !!plant.isFeatured,
       categoryId: plant.categoryId
     });
     setImageFile(null);
@@ -167,6 +167,9 @@ export default function PlantsTab() {
             <DialogTitle className="text-xl font-bold text-primary text-center">
               {editingPlant ? "تعديل نبتة" : "نبتة جديدة"}
             </DialogTitle>
+            <DialogDescription className="sr-only">
+              {editingPlant ? "تعديل بيانات النبتة" : "إضافة نبتة جديدة إلى الكتالوج"}
+            </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4 py-4">

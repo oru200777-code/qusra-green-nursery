@@ -1,8 +1,5 @@
 import { Router } from "express";
-import { execSync } from "child_process";
-import { writeFileSync, mkdirSync, readFileSync, rmSync } from "fs";
-import { tmpdir } from "os";
-import { join } from "path";
+import { strToU8, zipSync } from "fflate";
 
 const router = Router();
 
@@ -189,32 +186,20 @@ docker compose up -d --build    # تحديث بعد تعديل الكود
 };
 
 router.get("/", (_req, res) => {
-  const tmpDir = join(tmpdir(), `nursery-deploy-${Date.now()}`);
-  const zipPath = join(tmpdir(), `nursery-deploy-${Date.now()}.zip`);
-
-  try {
-    mkdirSync(tmpDir, { recursive: true });
-
-    for (const [name, content] of Object.entries(FILES)) {
-      writeFileSync(join(tmpDir, name), content, "utf8");
-    }
-
-    execSync(`cd "${tmpDir}" && zip -r "${zipPath}" .`, { stdio: "ignore" });
-
-    const zipBuffer = readFileSync(zipPath);
-
-    res.setHeader("Content-Type", "application/zip");
-    res.setHeader(
-      "Content-Disposition",
-      `attachment; filename="nursery-deploy-${new Date().toISOString().slice(0, 10)}.zip"`
-    );
-    res.send(zipBuffer);
-  } catch (err) {
-    res.status(500).json({ error: "Failed to generate deploy package" });
-  } finally {
-    try { rmSync(tmpDir, { recursive: true, force: true }); } catch {}
-    try { rmSync(zipPath, { force: true }); } catch {}
+  const zipData: Record<string, Uint8Array> = {};
+  for (const [name, content] of Object.entries(FILES)) {
+    zipData[name] = strToU8(content);
   }
+
+  const zipped = zipSync(zipData, { level: 6 });
+
+  const date = new Date().toISOString().slice(0, 10);
+  res.setHeader("Content-Type", "application/zip");
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename="nursery-deploy-${date}.zip"`
+  );
+  res.send(Buffer.from(zipped));
 });
 
 export default router;

@@ -4,7 +4,7 @@ import { getListCategoriesQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Plus, Edit, Trash2, Loader2, FolderTree } from "lucide-react";
 import type { Category, CategoryInput } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
@@ -120,6 +120,9 @@ export default function CategoriesTab() {
             <DialogTitle className="text-xl font-bold text-primary text-center">
               {editingCategory ? "تعديل تصنيف" : "تصنيف جديد"}
             </DialogTitle>
+            <DialogDescription className="sr-only">
+              {editingCategory ? "تعديل بيانات التصنيف" : "إضافة تصنيف جديد"}
+            </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4 py-4">

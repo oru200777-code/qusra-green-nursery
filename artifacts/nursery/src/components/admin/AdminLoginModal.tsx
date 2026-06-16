@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useVerifyAdmin } from "@workspace/api-client-react";
@@ -49,6 +49,7 @@ export default function AdminLoginModal({ open, onOpenChange }: { open: boolean,
              <img src="/logo.png" alt="Logo" className="w-12 h-12 object-contain" />
           </div>
           <DialogTitle className="text-center text-xl font-bold text-primary">لوحة الإدارة</DialogTitle>
+          <DialogDescription className="sr-only">أدخل كلمة المرور للدخول إلى لوحة الإدارة</DialogDescription>
         </DialogHeader>
         
         <div className="space-y-6 py-4">
