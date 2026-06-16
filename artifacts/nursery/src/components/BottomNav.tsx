@@ -1,4 +1,4 @@
-import { Home, Grid, Phone, Instagram, Facebook, MapPin, Mail, Clock, ExternalLink } from "lucide-react";
+import { Home, BookOpen, Phone, Instagram, Facebook, MapPin, Mail, Clock, ExternalLink } from "lucide-react";
 import type { Settings } from "@workspace/api-client-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
@@ -14,7 +14,7 @@ export default function BottomNav({ activeTab, setActiveTab, settings }: BottomN
       <div className="fixed bottom-0 inset-x-0 z-50 glass-card border-t border-primary/20 pb-safe pt-2 px-6 rounded-t-3xl shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.5)]">
         <div className="flex justify-between items-center max-w-md mx-auto relative pb-2">
           <NavBtn label="الرئيسية" icon={<Home className="w-6 h-6 mb-1" />} active={activeTab === 'home'} onClick={() => setActiveTab('home')} />
-          <NavBtn label="التصنيفات" icon={<Grid className="w-6 h-6 mb-1" />} active={activeTab === 'categories'} onClick={() => setActiveTab('categories')} />
+          <NavBtn label="دليل العناية" icon={<BookOpen className="w-6 h-6 mb-1" />} active={activeTab === 'care'} onClick={() => setActiveTab('care')} />
           <NavBtn label="تواصل معنا" icon={<Phone className="w-6 h-6 mb-1" />} active={activeTab === 'contact'} onClick={() => setActiveTab('contact')} />
         </div>
       </div>

@@ -5,6 +5,7 @@ import PlantDetailModal from "@/components/PlantDetailModal";
 import OrderModal from "@/components/OrderModal";
 import PromotionBanner from "@/components/PromotionBanner";
 import BottomNav from "@/components/BottomNav";
+import CareGuide from "@/components/CareGuide";
 import { Input } from "@/components/ui/input";
 import { Search, Key } from "lucide-react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
@@ -217,6 +218,7 @@ export default function Home() {
       )}
 
       <AdminLoginModal open={adminModalOpen} onOpenChange={setAdminModalOpen} />
+      <CareGuide open={activeTab === 'care'} onClose={() => setActiveTab('home')} />
     </div>
   );
 }
