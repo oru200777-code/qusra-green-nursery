@@ -170,10 +170,11 @@ export default function Home() {
             </div>
           ) : plants && plants.length > 0 ? (
             <div className="grid grid-cols-2 gap-4">
-              {plants.map((plant) => (
+              {plants.map((plant, i) => (
                 <PlantCard
                   key={plant.id}
                   plant={plant}
+                  index={i}
                   showPrices={settings?.showPrices ?? false}
                   onClick={() => setSelectedPlant(plant)}
                   onOrder={() => setOrderPlant(plant)}
