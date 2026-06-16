@@ -47,14 +47,32 @@ const itemVariants = {
 export default function PlantDetailModal({
   plant, open, onOpenChange, onOrder, showPrices,
 }: PlantDetailModalProps) {
+  // Lock scroll when open
   useEffect(() => {
-    if (open) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [open]);
+
+  // Handle mobile back button: push history state so back closes modal, not the page
+  useEffect(() => {
+    if (!open) return;
+
+    window.history.pushState({ plantModal: true }, "");
+
+    const handlePop = () => {
+      onOpenChange(false);
+    };
+
+    window.addEventListener("popstate", handlePop);
+
+    return () => {
+      window.removeEventListener("popstate", handlePop);
+      // If modal was closed via X/backdrop (not back button), pop the state we pushed
+      if (window.history.state?.plantModal) {
+        window.history.back();
+      }
+    };
+  }, [open, onOpenChange]);
 
   return createPortal(
     <AnimatePresence>
