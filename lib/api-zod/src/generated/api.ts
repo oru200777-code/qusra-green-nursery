@@ -30,6 +30,7 @@ export const ListPlantsResponseItem = zod.object({
   "nameAr": zod.string(),
   "nameEn": zod.string().nullish(),
   "categoryId": zod.number(),
+  "categoryIds": zod.array(zod.number()).describe('All category IDs this plant belongs to (including primary)'),
   "categoryNameAr": zod.string().nullish(),
   "price": zod.number(),
   "imageUrl": zod.string().nullish(),
@@ -47,10 +48,13 @@ export const ListPlantsResponse = zod.array(ListPlantsResponseItem)
 /**
  * @summary Create a plant
  */
+
+
+
 export const CreatePlantBody = zod.object({
   "nameAr": zod.string(),
   "nameEn": zod.string().optional(),
-  "categoryId": zod.number(),
+  "categoryIds": zod.array(zod.number()).min(1).describe('One or more category IDs; first is the primary category'),
   "price": zod.number(),
   "imageUrl": zod.string().optional(),
   "sunLight": zod.string().optional(),
@@ -85,6 +89,7 @@ export const GetFeaturedPlantsResponseItem = zod.object({
   "nameAr": zod.string(),
   "nameEn": zod.string().nullish(),
   "categoryId": zod.number(),
+  "categoryIds": zod.array(zod.number()).describe('All category IDs this plant belongs to (including primary)'),
   "categoryNameAr": zod.string().nullish(),
   "price": zod.number(),
   "imageUrl": zod.string().nullish(),
@@ -111,6 +116,7 @@ export const GetPlantResponse = zod.object({
   "nameAr": zod.string(),
   "nameEn": zod.string().nullish(),
   "categoryId": zod.number(),
+  "categoryIds": zod.array(zod.number()).describe('All category IDs this plant belongs to (including primary)'),
   "categoryNameAr": zod.string().nullish(),
   "price": zod.number(),
   "imageUrl": zod.string().nullish(),
@@ -131,10 +137,13 @@ export const UpdatePlantParams = zod.object({
   "id": zod.coerce.number()
 })
 
+
+
+
 export const UpdatePlantBody = zod.object({
   "nameAr": zod.string().optional(),
   "nameEn": zod.string().optional(),
-  "categoryId": zod.number().optional(),
+  "categoryIds": zod.array(zod.number()).min(1).optional().describe('One or more category IDs; first is the primary category'),
   "price": zod.number().optional(),
   "imageUrl": zod.string().optional(),
   "sunLight": zod.string().optional(),
@@ -150,6 +159,7 @@ export const UpdatePlantResponse = zod.object({
   "nameAr": zod.string(),
   "nameEn": zod.string().nullish(),
   "categoryId": zod.number(),
+  "categoryIds": zod.array(zod.number()).describe('All category IDs this plant belongs to (including primary)'),
   "categoryNameAr": zod.string().nullish(),
   "price": zod.number(),
   "imageUrl": zod.string().nullish(),
@@ -295,6 +305,7 @@ export const ExportCatalogResponse = zod.object({
   "nameAr": zod.string(),
   "nameEn": zod.string().nullish(),
   "categoryId": zod.number(),
+  "categoryIds": zod.array(zod.number()).describe('All category IDs this plant belongs to (including primary)'),
   "categoryNameAr": zod.string().nullish(),
   "price": zod.number(),
   "imageUrl": zod.string().nullish(),
@@ -325,6 +336,7 @@ export const ImportCatalogBody = zod.object({
   "nameAr": zod.string(),
   "nameEn": zod.string().nullish(),
   "categoryId": zod.number(),
+  "categoryIds": zod.array(zod.number()).describe('All category IDs this plant belongs to (including primary)'),
   "categoryNameAr": zod.string().nullish(),
   "price": zod.number(),
   "imageUrl": zod.string().nullish(),

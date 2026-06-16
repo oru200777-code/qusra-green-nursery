@@ -9,7 +9,11 @@
 export interface PlantInput {
   nameAr: string;
   nameEn?: string;
-  categoryId: number;
+  /**
+     * One or more category IDs; first is the primary category
+     * @minItems 1
+     */
+  categoryIds: number[];
   price: number;
   imageUrl?: string;
   sunLight?: string;

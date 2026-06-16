@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, boolean, integer, numeric } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, boolean, integer, numeric, primaryKey } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -34,6 +34,14 @@ export const plantsTable = pgTable("plants", {
 export const insertPlantSchema = createInsertSchema(plantsTable).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertPlant = z.infer<typeof insertPlantSchema>;
 export type Plant = typeof plantsTable.$inferSelect;
+
+// Many-to-many: plant ↔ categories
+export const plantCategoriesTable = pgTable("plant_categories", {
+  plantId: integer("plant_id").notNull().references(() => plantsTable.id, { onDelete: "cascade" }),
+  categoryId: integer("category_id").notNull().references(() => categoriesTable.id, { onDelete: "cascade" }),
+}, (t) => [primaryKey({ columns: [t.plantId, t.categoryId] })]);
+
+export type PlantCategory = typeof plantCategoriesTable.$inferSelect;
 
 export const settingsTable = pgTable("settings", {
   id: serial("id").primaryKey(),

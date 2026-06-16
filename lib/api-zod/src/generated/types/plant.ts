@@ -12,6 +12,8 @@ export interface Plant {
   /** @nullable */
   nameEn?: string | null;
   categoryId: number;
+  /** All category IDs this plant belongs to (including primary) */
+  categoryIds: number[];
   /** @nullable */
   categoryNameAr?: string | null;
   price: number;

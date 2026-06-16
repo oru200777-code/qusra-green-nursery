@@ -3,8 +3,8 @@ import path from "path";
 import fs from "fs";
 import multer from "multer";
 import { db } from "@workspace/db";
-import { plantsTable, categoriesTable } from "@workspace/db";
-import { eq, ilike, and, sql } from "drizzle-orm";
+import { plantsTable, categoriesTable, plantCategoriesTable } from "@workspace/db";
+import { eq, ilike, and, sql, inArray } from "drizzle-orm";
 import { logger } from "../lib/logger";
 
 const router = Router();
@@ -30,7 +30,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: 50 * 1024 * 1024 }, // 50 MB
+  limits: { fileSize: 50 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     if (file.mimetype.startsWith("image/")) {
       cb(null, true);
@@ -40,12 +40,47 @@ const upload = multer({
   },
 });
 
+// ─── Helper: attach categoryIds to plants ────────────────────────────────────
+async function attachCategoryIds(
+  plants: Array<{ id: number; [key: string]: unknown }>
+): Promise<Array<{ categoryIds: number[]; [key: string]: unknown }>> {
+  if (plants.length === 0) return [];
+
+  const plantIds = plants.map((p) => p.id);
+  const rows = await db
+    .select({ plantId: plantCategoriesTable.plantId, categoryId: plantCategoriesTable.categoryId })
+    .from(plantCategoriesTable)
+    .where(inArray(plantCategoriesTable.plantId, plantIds));
+
+  const map: Record<number, number[]> = {};
+  for (const r of rows) {
+    if (!map[r.plantId]) map[r.plantId] = [];
+    map[r.plantId].push(r.categoryId);
+  }
+
+  return plants.map((p) => ({
+    ...p,
+    categoryIds: map[p.id] ?? [p.categoryId as number],
+  }));
+}
+
+// ─── Helper: sync junction table for a plant ────────────────────────────────
+async function syncPlantCategories(plantId: number, categoryIds: number[]) {
+  await db.delete(plantCategoriesTable).where(eq(plantCategoriesTable.plantId, plantId));
+  if (categoryIds.length > 0) {
+    await db.insert(plantCategoriesTable).values(
+      categoryIds.map((catId) => ({ plantId, categoryId: catId }))
+    );
+  }
+}
+
 // ─── List plants ─────────────────────────────────────────────────────────────
 router.get("/", async (req, res) => {
   try {
-    const { category, search, featured } = req.query as Record<string, string>;
+    const { category, search } = req.query as Record<string, string>;
     const conditions = [];
 
+    let categoryFilterPlantIds: number[] | null = null;
     if (category) {
       const cat = await db
         .select()
@@ -53,16 +88,22 @@ router.get("/", async (req, res) => {
         .where(eq(categoriesTable.slug, category))
         .limit(1);
       if (cat.length > 0) {
-        conditions.push(eq(plantsTable.categoryId, cat[0].id));
+        const junctionRows = await db
+          .select({ plantId: plantCategoriesTable.plantId })
+          .from(plantCategoriesTable)
+          .where(eq(plantCategoriesTable.categoryId, cat[0].id));
+        categoryFilterPlantIds = junctionRows.map((r) => r.plantId);
+        if (categoryFilterPlantIds.length > 0) {
+          conditions.push(inArray(plantsTable.id, categoryFilterPlantIds));
+        } else {
+          res.json([]);
+          return;
+        }
       }
     }
 
     if (search) {
       conditions.push(ilike(plantsTable.nameAr, `%${search}%`));
-    }
-
-    if (featured === "true") {
-      conditions.push(eq(plantsTable.isFeatured, true));
     }
 
     const plants = await db
@@ -87,7 +128,7 @@ router.get("/", async (req, res) => {
       .where(conditions.length > 0 ? and(...conditions) : undefined)
       .orderBy(plantsTable.createdAt);
 
-    res.json(plants);
+    res.json(await attachCategoryIds(plants));
   } catch (err) {
     req.log.error({ err }, "Error listing plants");
     res.status(500).json({ error: "Internal server error" });
@@ -158,7 +199,7 @@ router.get("/featured", async (req, res) => {
       .where(eq(plantsTable.isFeatured, true))
       .limit(10);
 
-    res.json(plants);
+    res.json(await attachCategoryIds(plants));
   } catch (err) {
     req.log.error({ err }, "Error getting featured plants");
     res.status(500).json({ error: "Internal server error" });
@@ -191,7 +232,8 @@ router.get("/:id", async (req, res) => {
       .where(eq(plantsTable.id, id));
 
     if (!plant) return res.status(404).json({ error: "Plant not found" });
-    res.json(plant);
+    const [withCats] = await attachCategoryIds([plant]);
+    res.json(withCats);
   } catch (err) {
     req.log.error({ err }, "Error getting plant");
     res.status(500).json({ error: "Internal server error" });
@@ -201,13 +243,20 @@ router.get("/:id", async (req, res) => {
 // ─── Create plant ─────────────────────────────────────────────────────────────
 router.post("/", async (req, res) => {
   try {
-    const { nameAr, nameEn, categoryId, price, imageUrl, sunLight, waterNeeds, size, notes, inStock, isFeatured } = req.body;
+    const { nameAr, nameEn, categoryIds, price, imageUrl, sunLight, waterNeeds, size, notes, inStock, isFeatured } = req.body;
+    const ids: number[] = Array.isArray(categoryIds) && categoryIds.length > 0 ? categoryIds.map(Number) : [];
+    const primaryCategoryId = ids[0];
+
+    if (!primaryCategoryId) {
+      return res.status(400).json({ error: "categoryIds must have at least one value" });
+    }
+
     const [plant] = await db
       .insert(plantsTable)
       .values({
         nameAr,
         nameEn: nameEn ?? null,
-        categoryId: Number(categoryId),
+        categoryId: primaryCategoryId,
         price: String(price),
         imageUrl: imageUrl ?? null,
         sunLight: sunLight ?? null,
@@ -219,7 +268,14 @@ router.post("/", async (req, res) => {
       })
       .returning();
 
-    res.status(201).json({ ...plant, categoryNameAr: null });
+    await syncPlantCategories(plant.id, ids);
+
+    const [cat] = await db
+      .select({ nameAr: categoriesTable.nameAr })
+      .from(categoriesTable)
+      .where(eq(categoriesTable.id, primaryCategoryId));
+
+    res.status(201).json({ ...plant, categoryNameAr: cat?.nameAr ?? null, categoryIds: ids });
   } catch (err) {
     req.log.error({ err }, "Error creating plant");
     res.status(500).json({ error: "Internal server error" });
@@ -230,12 +286,11 @@ router.post("/", async (req, res) => {
 router.patch("/:id", async (req, res) => {
   try {
     const id = parseInt(req.params.id);
-    const { nameAr, nameEn, categoryId, price, imageUrl, sunLight, waterNeeds, size, notes, inStock, isFeatured } = req.body;
+    const { nameAr, nameEn, categoryIds, price, imageUrl, sunLight, waterNeeds, size, notes, inStock, isFeatured } = req.body;
 
     const updates: Record<string, unknown> = {};
     if (nameAr !== undefined) updates.nameAr = nameAr;
     if (nameEn !== undefined) updates.nameEn = nameEn;
-    if (categoryId !== undefined) updates.categoryId = Number(categoryId);
     if (price !== undefined) updates.price = String(price);
     if (imageUrl !== undefined) updates.imageUrl = imageUrl;
     if (sunLight !== undefined) updates.sunLight = sunLight;
@@ -245,6 +300,12 @@ router.patch("/:id", async (req, res) => {
     if (inStock !== undefined) updates.inStock = Boolean(inStock);
     if (isFeatured !== undefined) updates.isFeatured = Boolean(isFeatured);
 
+    let newCategoryIds: number[] | undefined;
+    if (Array.isArray(categoryIds) && categoryIds.length > 0) {
+      newCategoryIds = categoryIds.map(Number);
+      updates.categoryId = newCategoryIds[0];
+    }
+
     const [plant] = await db
       .update(plantsTable)
       .set(updates)
@@ -253,12 +314,23 @@ router.patch("/:id", async (req, res) => {
 
     if (!plant) return res.status(404).json({ error: "Plant not found" });
 
+    if (newCategoryIds) {
+      await syncPlantCategories(id, newCategoryIds);
+    }
+
     const [cat] = await db
       .select({ nameAr: categoriesTable.nameAr })
       .from(categoriesTable)
       .where(eq(categoriesTable.id, plant.categoryId));
 
-    res.json({ ...plant, categoryNameAr: cat?.nameAr ?? null });
+    const currentCatIds = newCategoryIds ?? (
+      await db
+        .select({ categoryId: plantCategoriesTable.categoryId })
+        .from(plantCategoriesTable)
+        .where(eq(plantCategoriesTable.plantId, id))
+    ).map((r) => r.categoryId);
+
+    res.json({ ...plant, categoryNameAr: cat?.nameAr ?? null, categoryIds: currentCatIds });
   } catch (err) {
     req.log.error({ err }, "Error updating plant");
     res.status(500).json({ error: "Internal server error" });

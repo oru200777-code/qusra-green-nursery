@@ -15,6 +15,8 @@ export interface Plant {
   /** @nullable */
   nameEn?: string | null;
   categoryId: number;
+  /** All category IDs this plant belongs to (including primary) */
+  categoryIds: number[];
   /** @nullable */
   categoryNameAr?: string | null;
   price: number;
@@ -36,7 +38,11 @@ export interface Plant {
 export interface PlantInput {
   nameAr: string;
   nameEn?: string;
-  categoryId: number;
+  /**
+     * One or more category IDs; first is the primary category
+     * @minItems 1
+     */
+  categoryIds: number[];
   price: number;
   imageUrl?: string;
   sunLight?: string;
@@ -50,7 +56,11 @@ export interface PlantInput {
 export interface PlantUpdate {
   nameAr?: string;
   nameEn?: string;
-  categoryId?: number;
+  /**
+     * One or more category IDs; first is the primary category
+     * @minItems 1
+     */
+  categoryIds?: number[];
   price?: number;
   imageUrl?: string;
   sunLight?: string;

@@ -326,7 +326,7 @@ components:
 
     Plant:
       type: object
-      required: [id, nameAr, categoryId, price, inStock, isFeatured, createdAt]
+      required: [id, nameAr, categoryId, categoryIds, price, inStock, isFeatured, createdAt]
       properties:
         id:
           type: integer
@@ -336,6 +336,11 @@ components:
           type: ["string", "null"]
         categoryId:
           type: integer
+        categoryIds:
+          type: array
+          items:
+            type: integer
+          description: All category IDs this plant belongs to (including primary)
         categoryNameAr:
           type: ["string", "null"]
         price:
@@ -359,14 +364,18 @@ components:
 
     PlantInput:
       type: object
-      required: [nameAr, categoryId, price]
+      required: [nameAr, categoryIds, price]
       properties:
         nameAr:
           type: string
         nameEn:
           type: string
-        categoryId:
-          type: integer
+        categoryIds:
+          type: array
+          items:
+            type: integer
+          minItems: 1
+          description: One or more category IDs; first is the primary category
         price:
           type: number
         imageUrl:
@@ -391,8 +400,12 @@ components:
           type: string
         nameEn:
           type: string
-        categoryId:
-          type: integer
+        categoryIds:
+          type: array
+          items:
+            type: integer
+          minItems: 1
+          description: One or more category IDs; first is the primary category
         price:
           type: number
         imageUrl:

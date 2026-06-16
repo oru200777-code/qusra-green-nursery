@@ -36,14 +36,14 @@ export default function Home() {
   const { data: featuredPlants } = useGetFeaturedPlants();
   
   const { data: plants, isLoading: isPlantsLoading } = useListPlants(
-    { search: search || undefined, category: selectedCategory || undefined },
-    { query: { enabled: true } }
+    { search: search || undefined, category: selectedCategory || undefined }
   );
 
-  // Compute plant count per category from unfiltered list
-  const { data: allPlants } = useListPlants({}, { query: { enabled: true } });
+  // Compute plant count per category from unfiltered list using junction categoryIds
+  const { data: allPlants } = useListPlants();
   const plantCountByCatId = (allPlants ?? []).reduce<Record<number, number>>((acc, p) => {
-    acc[p.categoryId] = (acc[p.categoryId] || 0) + 1;
+    const ids = p.categoryIds && p.categoryIds.length > 0 ? p.categoryIds : [p.categoryId];
+    for (const id of ids) acc[id] = (acc[id] || 0) + 1;
     return acc;
   }, {});
 

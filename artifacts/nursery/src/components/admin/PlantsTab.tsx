@@ -7,27 +7,31 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Edit, Trash2, Upload, Loader2, Image as ImageIcon } from "lucide-react";
 import type { Plant, PlantInput } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
+
+const CATEGORY_EMOJI: Record<string, string> = {
+  roses: "🌹", trees: "🌳", indoor: "🪴", outdoor: "🌿", seeds: "🌱", offers: "🏷️",
+};
 
 export default function PlantsTab() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { data: plants, isLoading } = useListPlants();
   const { data: categories } = useListCategories();
-  
+
   const createPlant = useCreatePlant();
   const updatePlant = useUpdatePlant();
   const deletePlant = useDeletePlant();
-  
+
   const [editingPlant, setEditingPlant] = useState<Plant | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [formValues, setFormValues] = useState<Partial<PlantInput>>({
-    nameAr: "", nameEn: "", price: 0, sunLight: "", waterNeeds: "", size: "", notes: "", inStock: true, isFeatured: false, categoryId: 0
+    nameAr: "", nameEn: "", price: 0, sunLight: "", waterNeeds: "", size: "", notes: "",
+    inStock: true, isFeatured: false, categoryIds: [],
   });
-  
+
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -43,7 +47,7 @@ export default function PlantsTab() {
       notes: plant.notes || "",
       inStock: !!plant.inStock,
       isFeatured: !!plant.isFeatured,
-      categoryId: plant.categoryId
+      categoryIds: plant.categoryIds ?? [plant.categoryId],
     });
     setImageFile(null);
   };
@@ -51,9 +55,18 @@ export default function PlantsTab() {
   const openCreate = () => {
     setIsCreating(true);
     setFormValues({
-      nameAr: "", nameEn: "", price: 0, sunLight: "", waterNeeds: "", size: "", notes: "", inStock: true, isFeatured: false, categoryId: categories?.[0]?.id || 0
+      nameAr: "", nameEn: "", price: 0, sunLight: "", waterNeeds: "", size: "", notes: "",
+      inStock: true, isFeatured: false, categoryIds: [],
     });
     setImageFile(null);
+  };
+
+  const toggleCategory = (catId: number) => {
+    const ids = formValues.categoryIds ?? [];
+    setFormValues({
+      ...formValues,
+      categoryIds: ids.includes(catId) ? ids.filter((id) => id !== catId) : [...ids, catId],
+    });
   };
 
   const handleUploadImage = async (plantId: number, file: File) => {
@@ -61,13 +74,10 @@ export default function PlantsTab() {
     try {
       const formData = new FormData();
       formData.append("image", file);
-      const res = await fetch(`/api/plants/${plantId}/image`, {
-        method: "POST",
-        body: formData,
-      });
+      const res = await fetch(`/api/plants/${plantId}/image`, { method: "POST", body: formData });
       if (!res.ok) throw new Error("Upload failed");
       queryClient.invalidateQueries({ queryKey: getListPlantsQueryKey() });
-    } catch (error) {
+    } catch {
       toast({ title: "خطأ", description: "فشل رفع الصورة", variant: "destructive" });
     } finally {
       setIsUploading(false);
@@ -75,8 +85,9 @@ export default function PlantsTab() {
   };
 
   const handleSave = () => {
-    if (!formValues.nameAr || !formValues.categoryId) {
-      toast({ title: "خطأ", description: "يرجى تعبئة الحقول المطلوبة", variant: "destructive" });
+    const ids = formValues.categoryIds ?? [];
+    if (!formValues.nameAr || ids.length === 0) {
+      toast({ title: "خطأ", description: "يرجى تعبئة الاسم واختيار تصنيف واحد على الأقل", variant: "destructive" });
       return;
     }
 
@@ -89,7 +100,7 @@ export default function PlantsTab() {
             queryClient.invalidateQueries({ queryKey: getListPlantsQueryKey() });
             setEditingPlant(null);
             toast({ title: "نجاح", description: "تم تحديث النبتة بنجاح" });
-          }
+          },
         }
       );
     } else {
@@ -101,7 +112,7 @@ export default function PlantsTab() {
             queryClient.invalidateQueries({ queryKey: getListPlantsQueryKey() });
             setIsCreating(false);
             toast({ title: "نجاح", description: "تمت إضافة النبتة بنجاح" });
-          }
+          },
         }
       );
     }
@@ -115,7 +126,7 @@ export default function PlantsTab() {
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListPlantsQueryKey() });
             toast({ title: "نجاح", description: "تم حذف النبتة" });
-          }
+          },
         }
       );
     }
@@ -134,7 +145,7 @@ export default function PlantsTab() {
         <div className="flex justify-center p-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {plants?.map(plant => (
+          {plants?.map((plant) => (
             <div key={plant.id} className="glass-card rounded-2xl p-4 flex gap-4 border border-border items-center">
               <div className="w-20 h-20 rounded-xl bg-background overflow-hidden shrink-0 border border-primary/20">
                 {plant.imageUrl ? (
@@ -145,7 +156,10 @@ export default function PlantsTab() {
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-bold truncate">{plant.nameAr}</h3>
-                <p className="text-sm text-muted-foreground truncate">{plant.categoryNameAr}</p>
+                <p className="text-xs text-muted-foreground truncate">{plant.categoryNameAr}</p>
+                {plant.categoryIds && plant.categoryIds.length > 1 && (
+                  <p className="text-xs text-primary/70 mt-0.5">{plant.categoryIds.length} تصنيفات</p>
+                )}
                 <div className="font-bold text-primary mt-1">₪ {plant.price}</div>
               </div>
               <div className="flex flex-col gap-2 shrink-0">
@@ -171,61 +185,87 @@ export default function PlantsTab() {
               {editingPlant ? "تعديل بيانات النبتة" : "إضافة نبتة جديدة إلى الكتالوج"}
             </DialogDescription>
           </DialogHeader>
-          
+
           <div className="space-y-4 py-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-bold">الاسم (عربي) *</label>
-                <Input value={formValues.nameAr} onChange={e => setFormValues({...formValues, nameAr: e.target.value})} className="bg-background/50 border-primary/20" />
+                <Input value={formValues.nameAr} onChange={(e) => setFormValues({ ...formValues, nameAr: e.target.value })} className="bg-background/50 border-primary/20" />
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-bold">الاسم (انجليزي)</label>
-                <Input value={formValues.nameEn} onChange={e => setFormValues({...formValues, nameEn: e.target.value})} className="bg-background/50 border-primary/20" dir="ltr" />
+                <Input value={formValues.nameEn} onChange={(e) => setFormValues({ ...formValues, nameEn: e.target.value })} className="bg-background/50 border-primary/20" dir="ltr" />
               </div>
-              <div className="space-y-2">
-                <label className="text-sm font-bold">التصنيف *</label>
-                <Select value={formValues.categoryId?.toString()} onValueChange={v => setFormValues({...formValues, categoryId: parseInt(v)})}>
-                  <SelectTrigger className="bg-background/50 border-primary/20">
-                    <SelectValue placeholder="اختر التصنيف" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories?.map(c => <SelectItem key={c.id} value={c.id.toString()}>{c.nameAr}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+            </div>
+
+            {/* Multi-category checkboxes */}
+            <div className="space-y-2">
+              <label className="text-sm font-bold">
+                التصنيفات * <span className="text-muted-foreground font-normal text-xs">(يمكن اختيار أكثر من تصنيف — الأول هو الرئيسي)</span>
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-background/30 rounded-xl border border-primary/10">
+                {categories?.map((cat) => {
+                  const selected = (formValues.categoryIds ?? []).includes(cat.id);
+                  const isPrimary = (formValues.categoryIds ?? [])[0] === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => toggleCategory(cat.id)}
+                      className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all border ${
+                        selected
+                          ? "bg-primary/20 border-primary/50 text-primary"
+                          : "bg-background/30 border-border text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                      }`}
+                    >
+                      <span>{CATEGORY_EMOJI[cat.slug] ?? "🌿"}</span>
+                      <span className="truncate">{cat.nameAr}</span>
+                      {isPrimary && selected && (
+                        <span className="text-[9px] bg-primary text-primary-foreground rounded px-1 shrink-0">رئيسي</span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
+              {(formValues.categoryIds ?? []).length === 0 && (
+                <p className="text-xs text-destructive">اختر تصنيفاً واحداً على الأقل</p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-bold">السعر (₪ شيكل) *</label>
-                <Input type="number" value={formValues.price} onChange={e => setFormValues({...formValues, price: parseFloat(e.target.value)})} className="bg-background/50 border-primary/20" />
+                <Input type="number" value={formValues.price} onChange={(e) => setFormValues({ ...formValues, price: parseFloat(e.target.value) })} className="bg-background/50 border-primary/20" />
               </div>
             </div>
 
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-bold">الإضاءة</label>
-                <Input value={formValues.sunLight} onChange={e => setFormValues({...formValues, sunLight: e.target.value})} className="bg-background/50 border-primary/20" />
+                <Input value={formValues.sunLight} onChange={(e) => setFormValues({ ...formValues, sunLight: e.target.value })} className="bg-background/50 border-primary/20" />
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-bold">الري</label>
-                <Input value={formValues.waterNeeds} onChange={e => setFormValues({...formValues, waterNeeds: e.target.value})} className="bg-background/50 border-primary/20" />
+                <Input value={formValues.waterNeeds} onChange={(e) => setFormValues({ ...formValues, waterNeeds: e.target.value })} className="bg-background/50 border-primary/20" />
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-bold">الحجم</label>
-                <Input value={formValues.size} onChange={e => setFormValues({...formValues, size: e.target.value})} className="bg-background/50 border-primary/20" />
+                <Input value={formValues.size} onChange={(e) => setFormValues({ ...formValues, size: e.target.value })} className="bg-background/50 border-primary/20" />
               </div>
             </div>
 
             <div className="space-y-2">
               <label className="text-sm font-bold">ملاحظات</label>
-              <Textarea value={formValues.notes} onChange={e => setFormValues({...formValues, notes: e.target.value})} className="bg-background/50 border-primary/20" rows={3} />
+              <Textarea value={formValues.notes} onChange={(e) => setFormValues({ ...formValues, notes: e.target.value })} className="bg-background/50 border-primary/20" rows={3} />
             </div>
 
             <div className="flex gap-6 items-center p-4 bg-background/30 rounded-xl border border-primary/10">
               <div className="flex items-center gap-2">
-                <Checkbox id="inStock" checked={formValues.inStock} onCheckedChange={(c) => setFormValues({...formValues, inStock: !!c})} />
+                <Checkbox id="inStock" checked={formValues.inStock} onCheckedChange={(c) => setFormValues({ ...formValues, inStock: !!c })} />
                 <label htmlFor="inStock" className="text-sm font-bold cursor-pointer">متوفر بالمخزون</label>
               </div>
               <div className="flex items-center gap-2">
-                <Checkbox id="isFeatured" checked={formValues.isFeatured} onCheckedChange={(c) => setFormValues({...formValues, isFeatured: !!c})} />
+                <Checkbox id="isFeatured" checked={formValues.isFeatured} onCheckedChange={(c) => setFormValues({ ...formValues, isFeatured: !!c })} />
                 <label htmlFor="isFeatured" className="text-sm font-bold cursor-pointer">منتج مميز</label>
               </div>
             </div>
@@ -234,15 +274,22 @@ export default function PlantsTab() {
               <label className="text-sm font-bold flex items-center gap-2">
                 <Upload className="w-4 h-4" /> صورة النبتة (حتى 50 ميجا)
               </label>
-              <Input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] || null)} className="bg-background/50 border-primary/20 text-muted-foreground file:text-primary file:bg-primary/10 file:border-0 file:rounded-md file:px-4 file:py-1 cursor-pointer" />
+              <Input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                className="bg-background/50 border-primary/20 text-muted-foreground file:text-primary file:bg-primary/10 file:border-0 file:rounded-md file:px-4 file:py-1 cursor-pointer"
+              />
             </div>
 
-            <Button 
-              className="w-full h-12 text-lg mt-6 bg-primary" 
+            <Button
+              className="w-full h-12 text-lg mt-6 bg-primary"
               onClick={handleSave}
               disabled={createPlant.isPending || updatePlant.isPending || isUploading}
             >
-              {(createPlant.isPending || updatePlant.isPending || isUploading) ? <Loader2 className="w-5 h-5 animate-spin" /> : "حفظ التغييرات"}
+              {createPlant.isPending || updatePlant.isPending || isUploading
+                ? <Loader2 className="w-5 h-5 animate-spin" />
+                : "حفظ التغييرات"}
             </Button>
           </div>
         </DialogContent>
